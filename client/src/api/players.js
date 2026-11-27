@@ -3,7 +3,7 @@ const API_BASE =
   process.env.REACT_APP_API_URL || "http://localhost:5000"; // render URL in prod
 
 export async function fetchPlayers() {
-  const res = await fetch(`${API_BASE}/api/players`);
+  const res = await fetch(`${API_BASE}/api/players`, { cache: "no-store" });
   if (!res.ok) throw new Error("Failed to fetch players");
   return res.json(); // this is the array from backend
   

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import AllTeamsComponent from "./components/allTeams/allTeamsComponent";
 import { fetchPlayers } from "./api/players";
 import { TeamSpendingGrid } from "./components/teamspendingGrid/teamsSpendingGrid";
@@ -12,11 +12,11 @@ import FooterComponent from "./components/footers/footer";
 function App() {
   const [players, setPlayers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [teamStats, setTeamStats] = useState([]);
   const [details, setDetails] = useState(true);
   const [showApp, setshowApp] = useState(false);
+  const requestInFlight = useRef(false);
   const PURSE = 50000000;
 
   const TEAMS = [
@@ -38,31 +38,37 @@ function App() {
       maximumFractionDigits: 0,
     }).format(value)}`;
 
-  //     useEffect(() => {
-  //   const interval = setInterval(() => {
-  //     loadPlayers();
-  //   }, 15000); // 15 seconds
+  const loadPlayers = useCallback(async () => {
+    if (requestInFlight.current) return;
 
-  //   return () => clearInterval(interval);
-  // }, []);
-
-  const loadPlayers = async () => {
+    requestInFlight.current = true;
     try {
       setLoading(true);
       setError("");
       const data = await fetchPlayers();
-      setPlayers(data || []);
+      if (!Array.isArray(data)) {
+        throw new Error("Player response must be an array");
+      }
+      setPlayers(data);
     } catch (err) {
       console.error(err);
       setError("Failed to load players");
     } finally {
+      requestInFlight.current = false;
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadPlayers();
-  }, []);
+  }, [loadPlayers]);
+
+  useEffect(() => {
+    if (!showApp) return undefined;
+
+    const interval = setInterval(loadPlayers, 15000);
+    return () => clearInterval(interval);
+  }, [showApp, loadPlayers]);
 
   useEffect(() => {
     if (!players || players.length === 0) {
@@ -126,6 +132,12 @@ function App() {
               {loading ? "⟳ Refreshing... fetching latest data" : "Click here for latest data"}
             </button>
           </div>
+          {error && (
+            <div className="alert alert-warning mx-4 mt-2" role="alert">
+              {error}. Showing the most recently loaded data; retrying
+              automatically.
+            </div>
+          )}
           <div className="player-hint-center">
             Click on the player’s name for details
           </div>

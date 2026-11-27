@@ -1,9 +1,6 @@
 import kkrLogo from "../../assests/images/KKR-logo.jpg";
-import cskLogo from "../../assests/images/CSK-logo.jpg";
 import rcbLogo from "../../assests/images/RCB-logo.jpg";
-import bwLogo from "../../assests/images/Bombaywala 11-logo.jpg";
 import sssLogo from "../../assests/images/SSS-logo.jpg";
-import swLogo from "../../assests/images/Director King - Srimali Warriors-logo.jpg";
 import ntLogo from "../../assests/images/Nagpur Titans-logo.jpg";
 import "./teamsSpendingGrid.css";
 
@@ -28,7 +25,7 @@ export function TeamSpendingGrid({ teamStats, purse, formatINR }) {
    };
  
 
-  const TOTAL_PLAYERS = 6;
+  const TOTAL_PLAYERS = 7;
   const BASE_PRICE = 2000000;   // 20L
   const WARNING_THRESHOLD = 5000000; // 50L
 

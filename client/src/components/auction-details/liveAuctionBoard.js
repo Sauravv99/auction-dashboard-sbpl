@@ -3,11 +3,8 @@ import PlayerDetailsModal from "./PlayerDetailsModal";
 import hammerSoundFile from "../../assests/sounds/auction-hammer.mp3";
 
 import kkrLogo from "../../assests/images/KKR-logo.jpg";
-import cskLogo from "../../assests/images/CSK-logo.jpg";
 import rcbLogo from "../../assests/images/RCB-logo.jpg";
-import bwLogo from "../../assests/images/Bombaywala 11-logo.jpg";
 import sssLogo from "../../assests/images/SSS-logo.jpg";
-import swLogo from "../../assests/images/Director King - Srimali Warriors-logo.jpg";
 import ntLogo from "../../assests/images/Nagpur Titans-logo.jpg";
 
 import "./liveAuctionBoard.css";
@@ -40,6 +37,19 @@ const isReservedFalse = (p) =>
   p?.Reserved === "false" ||
   !p?.Reserved;
 
+const getUpdatedAt = (player) => {
+  const value =
+    player["last-updated"] ?? player.lastUpdated ?? player.lastUpdatedAt;
+  if (typeof value === "number") return Number.isFinite(value) ? value : 0;
+  if (typeof value !== "string" || !value.trim()) return 0;
+
+  const numericValue = Number(value);
+  if (Number.isFinite(numericValue)) return numericValue;
+
+  const parsedValue = Date.parse(value);
+  return Number.isFinite(parsedValue) ? parsedValue : 0;
+};
+
 const LiveAuctionBoard = ({ players = [], formatINR }) => {
   // ❌ no need for prevSoldSet now
   const [lastSold, setLastSold] = useState(null);
@@ -57,23 +67,17 @@ const LiveAuctionBoard = ({ players = [], formatINR }) => {
 
 
   const auctionList = useMemo(() => {
-  const eligible = players.filter(isReservedFalse);
+    const eligible = players.filter(isReservedFalse);
+    const soldPlayers = eligible.filter(isSold);
+    const unsoldPlayers = eligible.filter((p) => !isSold(p));
 
-  const getTs = (p) =>
-    Number(p["last-updated"] ?? p.lastUpdated ?? p.lastUpdatedAt ?? 0);
+    soldPlayers.sort((a, b) => getUpdatedAt(b) - getUpdatedAt(a));
 
-  const soldPlayers = eligible.filter(isSold);
-  const unsoldPlayers = eligible.filter((p) => !isSold(p));
-
-  // 1) Sold players: newest first by last-updated
-  soldPlayers.sort((a, b) => getTs(b) - getTs(a));
-
-  // 2) Unsold players: random order
-  const shuffledUnsold = [...unsoldPlayers].sort(() => Math.random() - 0.5);
-
-  // 3) Final list: all sold (latest first) then random unsold
-  return [...soldPlayers, ...shuffledUnsold];
-}, [players]);
+    const shuffledUnsold = [...unsoldPlayers].sort(
+      () => Math.random() - 0.5
+    );
+    return [...soldPlayers, ...shuffledUnsold];
+  }, [players]);
 
 
   // ✅ last sold player = sold player with latest "last-updated" timestamp
@@ -82,17 +86,7 @@ const LiveAuctionBoard = ({ players = [], formatINR }) => {
     if (!soldPlayers.length) return null;
 
     return soldPlayers.reduce((latest, p) => {
-      const latestTs = Number(
-        latest["last-updated"] ??
-          latest.lastUpdated ??
-          latest.lastUpdatedAt ??
-          0
-      );
-      const currentTs = Number(
-        p["last-updated"] ?? p.lastUpdated ?? p.lastUpdatedAt ?? 0
-      );
-
-      return currentTs > latestTs ? p : latest;
+      return getUpdatedAt(p) > getUpdatedAt(latest) ? p : latest;
     }, soldPlayers[0]);
   }, [auctionList]);
 
@@ -109,12 +103,7 @@ const LiveAuctionBoard = ({ players = [], formatINR }) => {
       return;
     }
 
-    const currentTs = Number(
-      lastSoldFromTime["last-updated"] ??
-        lastSoldFromTime.lastUpdated ??
-        lastSoldFromTime.lastUpdatedAt ??
-        0
-    );
+    const currentTs = getUpdatedAt(lastSoldFromTime);
 
     // 🔨 Play sound ONLY if we already had a latest timestamp AND this one is newer
     if (
@@ -136,7 +125,7 @@ const LiveAuctionBoard = ({ players = [], formatINR }) => {
   // ⬇ your status text effect (unchanged)
   useEffect(() => {
     const messages = [
-      "Loading data in 60 seconds",
+      "Waiting for auction data…",
       "Fetching latest bids…",
       "Syncing auction data…",
       "Updating player status…",

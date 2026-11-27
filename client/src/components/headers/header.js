@@ -17,7 +17,7 @@ export default function HeaderComponent( props ) {
                   alt="SBPL Auction Banner"
                   className="header-banner-img"
                 />
-              <h2 className="mb-0 mt-2">Welcome to SBPL 2026 Auction </h2>
+              <h2 className="mb-0 mt-2">Welcome to SBPL 2027 Auction </h2>
             </div>
            <div className="mt-1 right-btns">
            <button className={`btn btn-${details ? "outline-light" :"light"} custom-btn me-2`} onClick={()=> setDetails(!details)}>

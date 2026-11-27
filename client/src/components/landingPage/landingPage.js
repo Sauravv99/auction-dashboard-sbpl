@@ -36,11 +36,11 @@ const LandingPage = ({ showApp, setshowApp }) => {
           <div className="landing-hero-overlay">
             <div className="hero-live-pill">
               <span className="hero-live-dot" />
-              SBPL 2026 • PLAYER AUCTION
+              SBPL 2027 • PLAYER AUCTION
             </div>
 
             <h1 className="hero-title">
-              Welcome to the <span>SBPL 2026</span> Live Auction
+              Welcome to the <span>SBPL 2027</span> Live Auction
             </h1>
 
             <p className="hero-subtitle">
@@ -62,11 +62,11 @@ const LandingPage = ({ showApp, setshowApp }) => {
         <div className="landing-hero-mobile">
           <div className="hero-live-pill">
             <span className="hero-live-dot" />
-            SBPL 2026 • PLAYER AUCTION
+            SBPL 2027 • PLAYER AUCTION
           </div>
 
           <h1 className="hero-title">
-            Welcome to the <span>SBPL 2026</span> Live Auction
+            Welcome to the <span>SBPL 2027</span> Live Auction
           </h1>
 
           <p className="hero-subtitle">
