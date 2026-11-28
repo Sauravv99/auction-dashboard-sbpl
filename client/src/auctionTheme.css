@@ -1230,6 +1230,18 @@ a:focus-visible,
     min-height: 222px;
   }
 
+  .team-card .team-info {
+    flex: 1 1 0;
+  }
+
+  .team-card .team-name {
+    overflow: visible;
+    line-height: 1.3;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   .reserved-grid-wrapper {
     padding-top: 0.75rem;
   }
