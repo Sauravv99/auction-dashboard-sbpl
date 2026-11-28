@@ -986,14 +986,17 @@ a:focus-visible,
 }
 
 .landing-meta {
+  box-sizing: border-box;
   width: 100%;
-  padding: 1.35rem max(1.25rem, calc((100% - 1240px) / 2));
+  padding: 1.35rem max(1rem, calc((100% - 1240px) / 2));
   color: var(--auction-text);
   background: rgba(14, 21, 33, 0.76);
   border-bottom: 1px solid var(--auction-line);
 }
 
 .meta-designer-card {
+  max-width: 100%;
+  margin: 0 auto;
   padding: 0.7rem 0.9rem;
   background: rgba(244, 198, 106, 0.055);
   border: 1px solid rgba(244, 198, 106, 0.2);
@@ -1003,11 +1006,12 @@ a:focus-visible,
 }
 
 .meta-avatar {
-  width: 54px;
+  flex: 0 0 68px;
+  width: 68px;
   height: 68px;
   padding: 2px;
   background: linear-gradient(135deg, var(--auction-gold), #8e6e34);
-  border-radius: 14px;
+  border-radius: 16px;
 }
 
 .meta-label {
@@ -1028,10 +1032,9 @@ a:focus-visible,
 .meta-avatar img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: center;
-  background: #101a2a;
-  border-radius: 11px;
+  object-fit: cover;
+  object-position: center 25%;
+  border-radius: 13px;
 }
 
 .meta-organizers {
@@ -1149,7 +1152,9 @@ a:focus-visible,
   }
 
   .landing-meta {
-    align-items: flex-start;
+    align-items: center;
+    padding-right: 1rem;
+    padding-left: 1rem;
   }
 
   .meta-divider {

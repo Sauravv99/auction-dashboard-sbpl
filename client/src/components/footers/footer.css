@@ -69,11 +69,57 @@
   color: #ffca28;
 }
 
+.landing-footer .landing-meta {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 1rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.landing-footer .meta-designer-card {
+  max-width: 100%;
+  margin: 0;
+}
+
+.landing-footer .meta-avatar {
+  flex: 0 0 68px;
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+}
+
+.landing-footer .meta-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  border-radius: 13px;
+}
+
+.landing-footer .meta-organizers {
+  min-width: 0;
+}
 
 @media (max-width: 768px) {
   .landing-footer {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+  }
+
+  .landing-footer .landing-meta {
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .landing-footer .meta-organizers {
+    width: 100%;
+    text-align: center;
   }
 
   .footer-credits {
