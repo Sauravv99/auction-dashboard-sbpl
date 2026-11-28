@@ -6,7 +6,6 @@ import kkrLogo from "../../assests/images/KKR-logo.jpg";
 import rcbLogo from "../../assests/images/RCB-logo.jpg";
 import sssLogo from "../../assests/images/SSS-logo.jpg";
 import ntLogo from "../../assests/images/Nagpur Titans-logo.jpg";
-import { isNotReserved } from "../../utils/playerStatus";
 
 import "./liveAuctionBoard.css";
 
@@ -32,6 +31,12 @@ import "./liveAuctionBoard.css";
 
 const isSold = (p) => (p?.Sold || "").toLowerCase() === "yes";
 
+const isReservedFalse = (p) =>
+  p?.Reserved === false ||
+  p?.Reserved === "No" ||
+  p?.Reserved === "false" ||
+  !p?.Reserved;
+
 const getUpdatedAt = (player) => {
   const value =
     player["last-updated"] ?? player.lastUpdated ?? player.lastUpdatedAt;
@@ -54,8 +59,15 @@ const LiveAuctionBoard = ({ players = [], formatINR }) => {
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
+  // const auctionList = useMemo(() => {
+  //   return players
+  //     .filter(isReservedFalse)
+  //     .sort((a, b) => (isSold(b) ? 1 : 0) - (isSold(a) ? 1 : 0));
+  // }, [players]);
+
+
   const auctionList = useMemo(() => {
-    const eligible = players.filter(isNotReserved);
+    const eligible = players.filter(isReservedFalse);
     const soldPlayers = eligible.filter(isSold);
     const unsoldPlayers = eligible.filter((p) => !isSold(p));
 

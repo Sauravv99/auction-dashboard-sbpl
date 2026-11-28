@@ -5,23 +5,30 @@ import rcbLogo from "../../assests/images/RCB-logo.jpg";
 import sssLogo from "../../assests/images/SSS-logo.jpg";
 import ntLogo from "../../assests/images/Nagpur Titans-logo.jpg";
 import PlayerDetailsModal from "../auction-details/PlayerDetailsModal";
-import { isNotReserved } from "../../utils/playerStatus";
 import "./allTeamsComponent.css";
 
 const AllTeamsComponent = ({ players = [] }) => {
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
+  // ✅ Group ALL players by Team (no Reserved filter)
+  // const teams = useMemo(() => {
+  //   const grouped = {};
+
+  //   (players || []).forEach((p) => {
+  //     const teamName = p.Team || "No Team";
+  //     if (!grouped[teamName]) grouped[teamName] = [];
+  //     grouped[teamName].push(p);
+  //   });
+
+  //   return Object.entries(grouped); // [teamName, players[]]
+  // }, [players]);
+
   const teams = useMemo(() => {
     const grouped = {};
 
     (players || []).forEach((p) => {
-      const rawTeamName = p.Team || "No Team";
-      const teamName =
-        typeof rawTeamName === "string" &&
-        rawTeamName.trim().toLowerCase() === "not reserved"
-          ? "Not Reserved"
-          : rawTeamName;
+      const teamName = p.Team || "No Team";
       if (!grouped[teamName]) grouped[teamName] = [];
       grouped[teamName].push(p);
     });
@@ -36,9 +43,9 @@ const AllTeamsComponent = ({ players = [] }) => {
       return copy;
     };
 
-    const notReserved = (players || []).filter(isNotReserved);
-    if (grouped["Not Reserved"] || notReserved.length) {
-      grouped["Not Reserved"] = shuffle(notReserved);
+    // 🔀 ONLY shuffle players for team "Not Reserved"
+    if (grouped["Not Reserved"]) {
+      grouped["Not Reserved"] = shuffle(grouped["Not Reserved"]);
     }
 
     return Object.entries(grouped); // [teamName, players[]]
