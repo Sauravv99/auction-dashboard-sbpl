@@ -529,10 +529,23 @@ a:focus-visible,
 
 .team-card-complete {
   background:
-    radial-gradient(ellipse at 100% 0%, rgba(143, 224, 176, 0.13), transparent 44%),
-    linear-gradient(145deg, #15251f, #101b20 78%);
+    radial-gradient(ellipse at 100% 0%, rgba(143, 224, 176, 0.08), transparent 44%),
+    linear-gradient(145deg, #111b22, #0d151e 78%);
+  border-color: rgba(143, 224, 176, 0.25);
   filter: none;
   opacity: 1;
+}
+
+.team-card-complete .team-card-left,
+.team-card-complete .team-card-right {
+  filter: blur(1.35px);
+  opacity: 0.5;
+}
+
+.team-card-complete .team-maxbid {
+  color: var(--auction-green);
+  background: rgba(19, 48, 37, 0.72);
+  border-color: rgba(143, 224, 176, 0.24);
 }
 
 .team-card-left {
@@ -990,10 +1003,11 @@ a:focus-visible,
 }
 
 .meta-avatar {
-  width: 46px;
-  height: 46px;
+  width: 54px;
+  height: 68px;
   padding: 2px;
   background: linear-gradient(135deg, var(--auction-gold), #8e6e34);
+  border-radius: 14px;
 }
 
 .meta-label {
@@ -1009,6 +1023,15 @@ a:focus-visible,
 
 .meta-name::after {
   display: none;
+}
+
+.meta-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: #101a2a;
+  border-radius: 11px;
 }
 
 .meta-organizers {
