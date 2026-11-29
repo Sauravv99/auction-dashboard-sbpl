@@ -50,6 +50,15 @@ const getUpdatedAt = (player) => {
   return Number.isFinite(parsedValue) ? parsedValue : 0;
 };
 
+const shuffle = (items) => {
+  const shuffled = [...items];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+};
+
 const LiveAuctionBoard = ({ players = [], formatINR }) => {
   // ❌ no need for prevSoldSet now
   const [lastSold, setLastSold] = useState(null);
@@ -66,29 +75,27 @@ const LiveAuctionBoard = ({ players = [], formatINR }) => {
   // }, [players]);
 
 
-  const auctionList = useMemo(() => {
+  const { auctionList, lastSoldFromTime } = useMemo(() => {
     const eligible = players.filter(isReservedFalse);
     const soldPlayers = eligible.filter(isSold);
     const unsoldPlayers = eligible.filter((p) => !isSold(p));
+    const latestSold = soldPlayers.length
+      ? soldPlayers.reduce((latest, p) =>
+          getUpdatedAt(p) > getUpdatedAt(latest) ? p : latest
+        )
+      : null;
+    const otherSoldPlayers = latestSold
+      ? soldPlayers.filter((player) => player !== latestSold)
+      : soldPlayers;
+    const orderedSoldPlayers = latestSold
+      ? [latestSold, ...shuffle(otherSoldPlayers)]
+      : shuffle(otherSoldPlayers);
 
-    soldPlayers.sort((a, b) => getUpdatedAt(b) - getUpdatedAt(a));
-
-    const shuffledUnsold = [...unsoldPlayers].sort(
-      () => Math.random() - 0.5
-    );
-    return [...soldPlayers, ...shuffledUnsold];
+    return {
+      auctionList: [...orderedSoldPlayers, ...shuffle(unsoldPlayers)],
+      lastSoldFromTime: latestSold,
+    };
   }, [players]);
-
-
-  // ✅ last sold player = sold player with latest "last-updated" timestamp
-  const lastSoldFromTime = useMemo(() => {
-    const soldPlayers = auctionList.filter(isSold);
-    if (!soldPlayers.length) return null;
-
-    return soldPlayers.reduce((latest, p) => {
-      return getUpdatedAt(p) > getUpdatedAt(latest) ? p : latest;
-    }, soldPlayers[0]);
-  }, [auctionList]);
 
   // keep state in sync with memo (in case you want animations later)
   // useEffect(() => {

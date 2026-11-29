@@ -41,3 +41,73 @@ test("shows the most recently sold player and keeps their details accessible", (
   fireEvent.click(container.querySelector(".auction-card"));
   expect(screen.getByText("2222222222")).toBeInTheDocument();
 });
+
+test("shuffles sold players while keeping the latest sold player pinned", () => {
+  const players = [
+    {
+      "Sr No": 1,
+      PlayerName: "Earlier Player",
+      Sold: "Yes",
+      Reserved: false,
+      Team: "KKR",
+      "last-updated": 1000,
+    },
+    {
+      "Sr No": 2,
+      PlayerName: "Newest Player",
+      Sold: "Yes",
+      Reserved: false,
+      Team: "NT",
+      "last-updated": 3000,
+    },
+    {
+      "Sr No": 3,
+      PlayerName: "Middle Player",
+      Sold: "Yes",
+      Reserved: false,
+      Team: "SSS",
+      "last-updated": 2000,
+    },
+  ];
+  const randomSpy = jest
+    .spyOn(Math, "random")
+    .mockReturnValueOnce(0)
+    .mockReturnValueOnce(0.99);
+
+  const { container, rerender } = render(
+    <LiveAuctionBoard
+      players={players}
+      formatINR={(value) => `pts ${value}`}
+    />
+  );
+  const getSoldOrder = () =>
+    Array.from(
+      container.querySelectorAll(".auction-card.sold .player-name")
+    ).map((player) => player.textContent);
+
+  expect(getSoldOrder()).toEqual([
+    "Newest Player",
+    "Middle Player",
+    "Earlier Player",
+  ]);
+  expect(
+    screen.getByText("Newest Player", { selector: ".last-player" })
+  ).toBeInTheDocument();
+
+  rerender(
+    <LiveAuctionBoard
+      players={players.map((player) => ({ ...player }))}
+      formatINR={(value) => `pts ${value}`}
+    />
+  );
+
+  expect(getSoldOrder()).toEqual([
+    "Newest Player",
+    "Earlier Player",
+    "Middle Player",
+  ]);
+  expect(
+    screen.getByText("Newest Player", { selector: ".last-player" })
+  ).toBeInTheDocument();
+  randomSpy.mockRestore();
+});
